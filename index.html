@@ -1023,6 +1023,7 @@
       return list;
     }
 
+    // ضرب الكمية في السعر الأساسي فقط دون ضرب الإضافات
     function getConfiguredItem() {
       const addOns = getSelectedAddOns();
       const addOnsSum = addOns.reduce((acc, item) => acc + item.price, 0);
@@ -1043,13 +1044,13 @@
         qty,
         addOns,
         note,
-        lineTotal: (unitPrice + addOnsSum) * qty
+        lineTotal: unitPrice * qty + addOnsSum
       };
     }
 
     function updateModalPrice() {
       const addOnsSum = getSelectedAddOns().reduce((acc, item) => acc + item.price, 0);
-      const total = (getBaseUnitPrice() + addOnsSum) * qty;
+      const total = getBaseUnitPrice() * qty + addOnsSum;
       document.getElementById("productPrice").textContent = money(total);
     }
 
@@ -1080,7 +1081,7 @@
     function calcCartTotal() {
       return cart.reduce((sum, item) => {
         const addSum = (item.addOns || []).reduce((a, b) => a + Number(b.price || 0), 0);
-        return sum + (Number(item.price || 0) + addSum) * Number(item.qty || 1);
+        return sum + Number(item.price || 0) * Number(item.qty || 1) + addSum;
       }, 0);
     }
 
@@ -1107,7 +1108,7 @@
       container.innerHTML = cart
         .map((item, idx) => {
           const addSum = (item.addOns || []).reduce((a, b) => a + Number(b.price || 0), 0);
-          const lineTotal = (Number(item.price || 0) + addSum) * Number(item.qty || 1);
+          const lineTotal = Number(item.price || 0) * Number(item.qty || 1) + addSum;
           const addText = item.addOns && item.addOns.length ? `<br>إضافات: ${escapeHtml(item.addOns.map((a) => `${a.name} +${a.price} EGP`).join("، "))}` : "";
           const noteText = item.note ? `<br>ملاحظة: ${escapeHtml(item.note)}` : "";
 
@@ -1188,7 +1189,7 @@
 
     function formatItemLine(item, idx) {
       const addSum = (item.addOns || []).reduce((a, b) => a + Number(b.price || 0), 0);
-      const lineTotal = (Number(item.price || 0) + addSum) * Number(item.qty || 1);
+      const lineTotal = Number(item.price || 0) * Number(item.qty || 1) + addSum;
       const parts = [
         `${idx + 1}) ${item.name}${item.size ? ` (${item.size})` : ""}`,
         `   الكمية: ${item.qty} | السعر: ${item.price} EGP`
@@ -1235,7 +1236,7 @@
 
       const grandTotal = itemsToSend.reduce((sum, item) => {
         const addSum = (item.addOns || []).reduce((a, b) => a + Number(b.price || 0), 0);
-        return sum + (Number(item.price || 0) + addSum) * Number(item.qty || 1);
+        return sum + Number(item.price || 0) * Number(item.qty || 1) + addSum;
       }, 0);
 
       const lines = itemsToSend.map((item, idx) => formatItemLine(item, idx)).join("\n\n");
