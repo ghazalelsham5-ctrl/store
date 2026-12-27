@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#140205" />
+  <title>غزل الشام | اطلب أكلتك</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* متغيرات الألوان الأساسية لهوية غزل الشام */
+    :root {
+      --bg-dark: #0e0103;
+      --bg-wine: #24060b;
+      --card-wine: #340a11;
+      --gold: #dfb05b;
+      --gold-light: #f6da9a;
+      --gold-dark: #b97d2c;
+      --cream: #fff5e4;
+      --muted: #dec3aa;
+      --line: rgba(223, 176, 91, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* حركة الخلفية الداكنة والزخرفة الخفيفة */
+    @keyframes bgPulseShift {
+      0% {
+        background-position: 50% 0%, 0% 0%, 100% 100%;
+      }
+      50% {
+        background-position: 50% 25%, 25% 20%, 75% 80%;
+      }
+      100% {
+        background-position: 50% 0%, 0% 0%, 100% 100%;
+      }
+    }
+
+    @keyframes dotsDrift {
+      0% {
+        transform: translate3d(0, 0, 0);
+      }
+      50% {
+        transform: translate3d(-14px, -12px, 0);
+      }
+      100% {
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Cairo', Tahoma, sans-serif;
+      color: var(--cream);
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(102, 18, 30, 0.36) 0%, rgba(36, 6, 11, 0.88) 46%, #0c0102 100%),
+        radial-gradient(circle at 15% 30%, rgba(223, 176, 91, 0.06) 0%, transparent 35%),
+        radial-gradient(circle at 85% 75%, rgba(185, 125, 44, 0.06) 0%, transparent 40%);
+      background-size: 140% 140%, 120% 120%, 120% 120%;
+      animation: bgPulseShift 16s ease-in-out infinite;
+      overflow-x: hidden;
+    }
+
+    /* طبقة نقاط ذهبية خفيفة متحركة في الخلفية */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -24px;
+      pointer-events: none;
+      z-index: -1;
+      opacity: 0.12;
+      background-image:
+        radial-gradient(circle at 24px 24px, rgba(223, 176, 91, 0.7) 1.5px, transparent 0),
+        radial-gradient(circle at 74px 74px, rgba(246, 218, 154, 0.45) 1px, transparent 0);
+      background-size: 98px 98px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.92), transparent 90%);
+      animation: dotsDrift 14s ease-in-out infinite;
+    }
+
+    /* شاشة الترحيب مع إنهاء تلقائي */
+    .welcome-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      text-align: center;
+      background: radial-gradient(circle at center, #3b0b13 0%, #190307 62%, #090102 100%);
+      transition: opacity 0.65s ease, transform 0.65s ease, visibility 0.65s ease;
+    }
+
+    .welcome-overlay.done {
+      opacity: 0;
+      transform: scale(1.04);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    @keyframes welcomeCardIn {
+      0% {
+        opacity: 0;
+        transform: translateY(24px) scale(0.94);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes logoGlow {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 18px rgba(223, 176, 91, 0.25);
+      }
+      50% {
+        transform: scale(1.07);
+        box-shadow: 0 0 34px rgba(246, 218, 154, 0.55);
+      }
+    }
+
+    @keyframes titleShimmer {
+      0%, 100% {
+        text-shadow: 0 0 16px rgba(246, 218, 154, 0.25);
+      }
+      50% {
+        text-shadow: 0 0 32px rgba(246, 218, 154, 0.65);
+      }
+    }
+
+    @keyframes progressFill {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .welcome-box {
+      max-width: 540px;
+      width: 100%;
+      padding: 34px 24px;
+      border-radius: 24px;
+      border: 1px solid rgba(246, 218, 154, 0.45);
+      background: linear-gradient(155deg, rgba(68, 12, 21, 0.92), rgba(18, 3, 5, 0.96));
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85);
+      animation: welcomeCardIn 0.8s ease both;
+    }
+
+    .welcome-badge {
+      animation: logoGlow 2s ease-in-out infinite;
+    }
+
+    .brand-logo-frame {
+      position: relative;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 40% 30%, #5c101b 0%, #240509 70%, #110103 100%);
+      border: 2px solid rgba(246, 218, 154, 0.72);
+      box-shadow: 0 0 28px rgba(223, 176, 91, 0.28), inset 0 0 18px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    .brand-logo-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .welcome-title {
+      animation: titleShimmer 2s ease-in-out infinite;
+    }
+
+    .welcome-bar-wrap {
+      width: 170px;
+      height: 3px;
+      margin: 14px auto 0;
+      border-radius: 999px;
+      background: rgba(246, 218, 154, 0.16);
+      overflow: hidden;
+    }
+
+    .welcome-bar {
+      width: 100%;
+      height: 100%;
+      transform-origin: right center;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light));
+      animation: progressFill 1.9s linear forwards;
+    }
+
+    /* كروت المنيو */
+    .menu-card {
+      background: linear-gradient(145deg, rgba(61, 12, 19, 0.9), rgba(24, 4, 7, 0.95));
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(246, 218, 154, 0.55);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f6da9a, #c78b36);
+      color: #2b080d;
+      font-weight: 800;
+      transition: filter 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+
+    .btn-cart {
+      background: rgba(223, 176, 91, 0.1);
+      color: var(--gold-light);
+      border: 1px solid rgba(223, 176, 91, 0.55);
+      font-weight: 800;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-cart:hover {
+      background: rgba(223, 176, 91, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .nav-link.active {
+      background: linear-gradient(135deg, #f6da9a, #c78b36);
+      color: #2b080d;
+      border-color: transparent;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(8, 1, 2, 0.82);
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: min(600px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 22px;
+      border: 1px solid rgba(246, 218, 154, 0.45);
+      background: linear-gradient(155deg, #3c0c13, #190306);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+    }
+  </style>
+</head>
+<body>
+  <!-- شاشة الترحيب التلقائية -->
+  <div id="welcomeOverlay" class="welcome-overlay" onclick="finishWelcome()">
+    <div class="welcome-box">
+      <div class="welcome-badge brand-logo-frame w-28 h-28 sm:w-32 sm:h-32 mx-auto mb-4 p-1.5" aria-label="لوجو غزل الشام">
+        <!-- شعار غزل الشام - مأكولات سورية -->
+        <svg class="brand-logo-svg" viewBox="0 0 220 220" role="img" aria-label="شعار غزل الشام مأكولات سورية">
+          <defs>
+            <radialGradient id="logoBgWelcome" cx="50%" cy="42%" r="55%">
+              <stop offset="0%" stop-color="#6a1320" />
+              <stop offset="68%" stop-color="#2c060c" />
+              <stop offset="100%" stop-color="#140205" />
+            </radialGradient>
+            <linearGradient id="goldGradWelcome" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fff0c2" />
+              <stop offset="45%" stop-color="#dfb05b" />
+              <stop offset="100%" stop-color="#a86d20" />
+            </linearGradient>
+          </defs>
+          <circle cx="110" cy="110" r="102" fill="url(#logoBgWelcome)" stroke="url(#goldGradWelcome)" stroke-width="4" />
+          <circle cx="110" cy="110" r="95" fill="none" stroke="rgba(246,218,154,0.28)" stroke-width="1.2" />
+          <!-- قبعة الشيف والوجه -->
+          <path d="M88 64 C78 64 74 55 79 47 C82 42 89 41 94 44 C98 36 122 36 126 44 C131 41 138 42 141 47 C146 55 142 64 132 64 Z" fill="#fff6e8" />
+          <rect x="91" y="64" width="38" height="9" rx="3" fill="#fff6e8" />
+          <path d="M92 77 C92 92 98 100 110 100 C122 100 128 92 128 77 Z" fill="#fff6e8" />
+          <path d="M95 88 C101 84 107 85 110 87 C113 85 119 84 125 88 C122 93 116 94 110 91 C104 94 98 93 95 88 Z" fill="#2c060c" />
+          <!-- القوس الذهبي والسيخ واللهابات -->
+          <path d="M88 103 C63 113 58 144 82 162 C69 143 74 121 92 110 Z" fill="url(#goldGradWelcome)" />
+          <path d="M132 103 C158 112 165 145 137 163 C149 144 146 121 128 110 Z" fill="url(#goldGradWelcome)" />
+          <path d="M143 66 C164 88 167 128 138 156 C149 131 146 105 133 88 C137 80 140 73 143 66 Z" fill="url(#goldGradWelcome)" />
+          <!-- سيخ الشاورما -->
+          <path d="M97 107 L123 107 L119 144 L101 144 Z" fill="url(#goldGradWelcome)" />
+          <line x1="101" y1="116" x2="119" y2="116" stroke="#3a0810" stroke-width="2" />
+          <line x1="102" y1="126" x2="118" y2="126" stroke="#3a0810" stroke-width="2" />
+          <line x1="103" y1="135" x2="117" y2="135" stroke="#3a0810" stroke-width="2" />
+          <line x1="72" y1="158" x2="148" y2="158" stroke="url(#goldGradWelcome)" stroke-width="2.5" stroke-linecap="round" />
+          <!-- نص مأكولات سورية -->
+          <text x="110" y="177" text-anchor="middle" fill="#f6da9a" font-family="Cairo, Tahoma, sans-serif" font-size="16" font-weight="800">
+            مأكولات سورية
+          </text>
+        </svg>
+      </div>
+      <div class="text-xs font-extrabold tracking-[0.22em] text-[#dfb05b] mb-2">GHAZAL AL-SHAM</div>
+      <h1 class="welcome-title text-3xl sm:text-5xl font-black text-[#f6da9a] leading-tight mb-2">
+        أهلاً بكم في غزل الشام
+      </h1>
+      <p class="text-[#f5e3c6] text-base sm:text-lg mb-3">نكهة شامية… بطعم الحكاية</p>
+      <div class="welcome-bar-wrap">
+        <div class="welcome-bar"></div>
+      </div>
+      <p class="text-xs text-[#dec3aa] mt-3">جاري فتح الموقع تلقائياً...</p>
+    </div>
+  </div>
+
+  <!-- شريط علوي ذهبي -->
+  <div class="h-1 bg-gradient-to-r from-transparent via-[#dfb05b] to-transparent"></div>
+
+  <!-- الهيدر -->
+  <header class="w-[min(1140px,92%)] mx-auto pt-7 pb-4">
+    <div class="rounded-3xl border border-[#dfb05b]/40 bg-gradient-to-b from-[#330910]/85 to-[#170306]/90 p-6 sm:p-8 text-center shadow-2xl">
+      <div class="brand-logo-frame w-28 h-28 sm:w-32 sm:h-32 mx-auto mb-3 p-1.5 shadow-lg" aria-label="لوجو غزل الشام">
+        <svg class="brand-logo-svg" viewBox="0 0 220 220" role="img" aria-label="شعار غزل الشام مأكولات سورية">
+          <defs>
+            <radialGradient id="logoBgHeader" cx="50%" cy="42%" r="55%">
+              <stop offset="0%" stop-color="#6a1320" />
+              <stop offset="68%" stop-color="#2c060c" />
+              <stop offset="100%" stop-color="#140205" />
+            </radialGradient>
+            <linearGradient id="goldGradHeader" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fff0c2" />
+              <stop offset="45%" stop-color="#dfb05b" />
+              <stop offset="100%" stop-color="#a86d20" />
+            </linearGradient>
+          </defs>
+          <circle cx="110" cy="110" r="102" fill="url(#logoBgHeader)" stroke="url(#goldGradHeader)" stroke-width="4" />
+          <circle cx="110" cy="110" r="95" fill="none" stroke="rgba(246,218,154,0.28)" stroke-width="1.2" />
+          <path d="M88 64 C78 64 74 55 79 47 C82 42 89 41 94 44 C98 36 122 36 126 44 C131 41 138 42 141 47 C146 55 142 64 132 64 Z" fill="#fff6e8" />
+          <rect x="91" y="64" width="38" height="9" rx="3" fill="#fff6e8" />
+          <path d="M92 77 C92 92 98 100 110 100 C122 100 128 92 128 77 Z" fill="#fff6e8" />
+          <path d="M95 88 C101 84 107 85 110 87 C113 85 119 84 125 88 C122 93 116 94 110 91 C104 94 98 93 95 88 Z" fill="#2c060c" />
+          <path d="M88 103 C63 113 58 144 82 162 C69 143 74 121 92 110 Z" fill="url(#goldGradHeader)" />
+          <path d="M132 103 C158 112 165 145 137 163 C149 144 146 121 128 110 Z" fill="url(#goldGradHeader)" />
+          <path d="M143 66 C164 88 167 128 138 156 C149 131 146 105 133 88 C137 80 140 73 143 66 Z" fill="url(#goldGradHeader)" />
+          <path d="M97 107 L123 107 L119 144 L101 144 Z" fill="url(#goldGradHeader)" />
+          <line x1="101" y1="116" x2="119" y2="116" stroke="#3a0810" stroke-width="2" />
+          <line x1="102" y1="126" x2="118" y2="126" stroke="#3a0810" stroke-width="2" />
+          <line x1="103" y1="135" x2="117" y2="135" stroke="#3a0810" stroke-width="2" />
+          <line x1="72" y1="158" x2="148" y2="158" stroke="url(#goldGradHeader)" stroke-width="2.5" stroke-linecap="round" />
+          <text x="110" y="177" text-anchor="middle" fill="#f6da9a" font-family="Cairo, Tahoma, sans-serif" font-size="16" font-weight="800">
+            مأكولات سورية
+          </text>
+        </svg>
+      </div>
+      <div class="text-sm font-extrabold tracking-widest text-[#dfb05b]">Ghazal Al-Sham</div>
+      <div class="text-4xl sm:text-6xl font-black text-[#f6da9a] leading-tight my-1">غزل الشام</div>
+      <div class="text-xl sm:text-2xl font-extrabold text-white mb-2">نورتونا</div>
+      <p class="text-[#e7cfb4] max-w-xl mx-auto text-sm sm:text-base">
+        أهلاً بيكم! اختاروا أكلتكم المفضلة واطلبوها مباشرة أو أضيفوها للسلة بكل سهولة.
+      </p>
+
+      <!-- شارة الموقع الأنيقة في الواجهة -->
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+        <span class="inline-flex items-center gap-2 rounded-full border border-[#dfb05b]/45 bg-[#1a0307]/85 px-4 py-1.5 text-xs sm:text-sm font-bold text-[#f6da9a] shadow-md">
+          <span>📍</span>
+          <span>مدينة دمياط الجديدهّ, منطقة النوادي, داخلة المشرفه, خلف مسجد الفتح</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- شريط التنقل والبحث -->
+  <div class="sticky top-2 z-30 w-[min(1140px,92%)] mx-auto mb-6">
+    <div class="rounded-2xl border border-[#dfb05b]/30 bg-[#190306]/90 backdrop-blur-md p-3 shadow-xl flex flex-col md:flex-row items-center justify-between gap-3">
+      <nav class="flex flex-wrap items-center justify-center gap-2" aria-label="أقسام المنيو">
+        <a href="#sandwiches" data-nav="sandwiches" class="nav-link active px-3.5 py-1.5 rounded-full border border-[#dfb05b]/30 text-xs sm:text-sm font-bold">
+          السندوتشات <span id="count-sandwiches" class="opacity-80"></span>
+        </a>
+        <a href="#crepes" data-nav="crepes" class="nav-link px-3.5 py-1.5 rounded-full border border-[#dfb05b]/30 text-xs sm:text-sm font-bold text-[#f6da9a]">
+          الكريبات <span id="count-crepes" class="opacity-80"></span>
+        </a>
+        <a href="#meals" data-nav="meals" class="nav-link px-3.5 py-1.5 rounded-full border border-[#dfb05b]/30 text-xs sm:text-sm font-bold text-[#f6da9a]">
+          الوجبات <span id="count-meals" class="opacity-80"></span>
+        </a>
+        <a href="#extras" data-nav="extras" class="nav-link px-3.5 py-1.5 rounded-full border border-[#dfb05b]/30 text-xs sm:text-sm font-bold text-[#f6da9a]">
+          الإضافات <span id="count-extras" class="opacity-80"></span>
+        </a>
+      </nav>
+
+      <div class="relative w-full md:w-72">
+        <input
+          id="searchInput"
+          type="search"
+          oninput="render()"
+          placeholder="ابحث عن أكلة..."
+          class="w-full rounded-xl bg-[#110204] border border-[#dfb05b]/35 px-3.5 py-2 text-sm text-white placeholder-[#b99b82] focus:outline-none focus:border-[#f6da9a]"
+        />
+        <button
+          id="clearSearchBtn"
+          type="button"
+          onclick="clearSearch()"
+          class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-[#f6da9a] bg-[#2f0910] px-2 py-0.5 rounded-md"
+        >
+          مسح
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="w-[min(1140px,92%)] mx-auto space-y-10">
+    <div class="rounded-2xl border border-dashed border-[#dfb05b]/50 bg-[#dfb05b]/5 px-4 py-3 text-sm text-[#f3dec0]">
+      🍽️ جميع الوجبات تُقدم مع أرز بسمتي ومخلل وتومية وعيش.
+    </div>
+
+    <section id="sandwiches" class="scroll-mt-24">
+      <div class="flex items-center gap-3 mb-4">
+        <h2 class="text-2xl sm:text-3xl font-black text-[#f6da9a] m-0">
+          🥙 قسم السندوتشات <span id="heading-count-sandwiches" class="text-base font-bold text-[#dec3aa]"></span>
+        </h2>
+        <div class="h-px flex-1 bg-gradient-to-l from-[#dfb05b]/70 to-transparent"></div>
+      </div>
+      <div id="sandwichGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <section id="crepes" class="scroll-mt-24">
+      <div class="flex items-center gap-3 mb-4">
+        <h2 class="text-2xl sm:text-3xl font-black text-[#f6da9a] m-0">
+          🫓 قسم الكريبات <span id="heading-count-crepes" class="text-base font-bold text-[#dec3aa]"></span>
+        </h2>
+        <div class="h-px flex-1 bg-gradient-to-l from-[#dfb05b]/70 to-transparent"></div>
+      </div>
+      <div id="crepeGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <section id="meals" class="scroll-mt-24">
+      <div class="flex items-center gap-3 mb-4">
+        <h2 class="text-2xl sm:text-3xl font-black text-[#f6da9a] m-0">
+          🍗 قسم الوجبات <span id="heading-count-meals" class="text-base font-bold text-[#dec3aa]"></span>
+        </h2>
+        <div class="h-px flex-1 bg-gradient-to-l from-[#dfb05b]/70 to-transparent"></div>
+      </div>
+      <div id="mealGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <section id="extras" class="scroll-mt-24">
+      <div class="flex items-center gap-3 mb-4">
+        <h2 class="text-2xl sm:text-3xl font-black text-[#f6da9a] m-0">
+          🍟 قسم الإضافات <span id="heading-count-extras" class="text-base font-bold text-[#dec3aa]"></span>
+        </h2>
+        <div class="h-px flex-1 bg-gradient-to-l from-[#dfb05b]/70 to-transparent"></div>
+      </div>
+      <div id="extraGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- الفوتر -->
+  <footer class="mt-16 border-t border-[#dfb05b]/25 bg-[#0a0102]/90 py-8 pb-24 text-center text-[#dec3aa]">
+    <div class="w-[min(1140px,92%)] mx-auto space-y-2">
+      <div class="brand-logo-frame w-16 h-16 mx-auto mb-2 p-1" aria-label="لوجو غزل الشام">
+        <svg class="brand-logo-svg" viewBox="0 0 220 220" role="img" aria-label="شعار غزل الشام مأكولات سورية">
+          <circle cx="110" cy="110" r="102" fill="#2c060c" stroke="#dfb05b" stroke-width="4" />
+          <path d="M88 64 C78 64 74 55 79 47 C82 42 89 41 94 44 C98 36 122 36 126 44 C131 41 138 42 141 47 C146 55 142 64 132 64 Z" fill="#fff6e8" />
+          <rect x="91" y="64" width="38" height="9" rx="3" fill="#fff6e8" />
+          <path d="M92 77 C92 92 98 100 110 100 C122 100 128 92 128 77 Z" fill="#fff6e8" />
+          <path d="M97 107 L123 107 L119 144 L101 144 Z" fill="#dfb05b" />
+          <path d="M143 66 C164 88 167 128 138 156 C149 131 146 105 133 88 Z" fill="#dfb05b" />
+          <text x="110" y="177" text-anchor="middle" fill="#f6da9a" font-family="Cairo, Tahoma, sans-serif" font-size="16" font-weight="800">
+            مأكولات سورية
+          </text>
+        </svg>
+      </div>
+      <strong class="block text-2xl font-black text-[#f6da9a]">غزل الشام</strong>
+      <p class="m-0 text-sm">📍 مدينة دمياط الجديدهّ, منطقة النوادي, داخلة المشرفه, خلف مسجد الفتح</p>
+      <p class="m-0 text-sm">نصلكم أينما كنتم! اطلب الآن</p>
+      <small class="block pt-2 text-xs text-[#b79a82]">© غزل الشام — جميع الحقوق محفوظة</small>
+    </div>
+  </footer>
+
+  <!-- زر السلة العائم -->
+  <button
+    type="button"
+    onclick="openCart()"
+    class="btn-gold fixed bottom-5 left-5 z-40 rounded-full px-5 py-3 text-sm sm:text-base shadow-2xl flex items-center gap-2"
+  >
+    <span>🛒 السلة</span>
+    <span id="cartCount" class="bg-[#28050a] text-[#f6da9a] rounded-full px-2.5 py-0.5 text-xs font-black">0</span>
+  </button>
+
+  <!-- إشعار صغير -->
+  <div
+    id="toastBox"
+    class="hidden fixed bottom-20 left-5 z-50 rounded-xl border border-[#f6da9a]/50 bg-[#2b070d] text-[#fff5e4] px-4 py-2.5 text-sm font-bold shadow-2xl"
+  ></div>
+
+  <!-- نافذة تخصيص الصنف -->
+  <div id="productModal" class="modal-backdrop" onclick="backdropClose(event, 'productModal')">
+    <div class="modal-sheet p-5 sm:p-6">
+      <div class="flex items-center justify-between gap-3 pb-3 border-b border-[#dfb05b]/20">
+        <h2 id="productTitle" class="text-xl font-black text-[#f6da9a] m-0">تخصيص الصنف</h2>
+        <button type="button" onclick="closeModal('productModal')" class="w-9 h-9 rounded-full border border-[#dfb05b]/30 text-white text-xl flex items-center justify-center">×</button>
+      </div>
+
+      <div id="sizeArea" class="hidden mt-4">
+        <label class="block text-sm font-bold text-[#f3deb9] mb-2">اختار الحجم</label>
+        <div id="sizeOptions" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+      </div>
+
+      <div id="extrasArea" class="mt-4">
+        <label class="block text-sm font-bold text-[#f3deb9] mb-2">الإضافات (اختياري)</label>
+        <div id="productExtras" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+
+      <div class="mt-4">
+        <label class="block text-sm font-bold text-[#f3deb9] mb-1.5">ملاحظات على الصنف</label>
+        <input
+          id="productNote"
+          type="text"
+          placeholder="مثلاً: من غير مخلل أو زيادة تومية..."
+          class="w-full rounded-xl bg-[#130205] border border-[#dfb05b]/35 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#f6da9a]"
+        />
+      </div>
+
+      <div class="mt-4 flex items-center justify-between">
+        <span class="text-sm font-bold text-[#f3deb9]">الكمية</span>
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="changeQty(-1)" class="w-8 h-8 rounded-lg border border-[#dfb05b] text-[#f6da9a] font-bold text-lg">−</button>
+          <b id="qtyValue" class="text-base min-w-5 text-center">1</b>
+          <button type="button" onclick="changeQty(1)" class="w-8 h-8 rounded-lg border border-[#dfb05b] text-[#f6da9a] font-bold text-lg">+</button>
+        </div>
+      </div>
+
+      <div class="mt-5 pt-3 border-t border-[#dfb05b]/20 flex items-center justify-between text-lg font-black text-[#f6da9a]">
+        <span>السعر</span>
+        <span id="productPrice">0 EGP</span>
+      </div>
+
+      <div class="mt-4 flex gap-2.5">
+        <button id="modalActionBtn" type="button" onclick="confirmProductModal()" class="btn-gold w-full py-3 rounded-xl text-sm sm:text-base">
+          تأكيد
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة السلة -->
+  <div id="cartModal" class="modal-backdrop" onclick="backdropClose(event, 'cartModal')">
+    <div class="modal-sheet p-5 sm:p-6">
+      <div class="flex items-center justify-between gap-3 pb-3 border-b border-[#dfb05b]/20">
+        <h2 class="text-xl font-black text-[#f6da9a] m-0">🛒 سلة طلباتك</h2>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="clearCart()" class="text-xs font-bold text-[#f6a69e] border border-[#f6a69e]/40 rounded-lg px-2.5 py-1">تفريغ السلة</button>
+          <button type="button" onclick="closeModal('cartModal')" class="w-9 h-9 rounded-full border border-[#dfb05b]/30 text-white text-xl flex items-center justify-center">×</button>
+        </div>
+      </div>
+
+      <div id="cartItems" class="my-3 divide-y divide-[#dfb05b]/15"></div>
+      <div id="cartAlert" class="hidden rounded-xl bg-[#7a1c28]/50 border border-[#f6a69e]/50 px-3 py-2 text-xs font-bold text-[#ffd2cd] mb-3"></div>
+
+      <div class="pt-3 border-t border-[#dfb05b]/25 flex items-center justify-between text-lg font-black text-[#f6da9a]">
+        <span>الإجمالي</span>
+        <span id="cartTotal">0 EGP</span>
+      </div>
+
+      <button type="button" onclick="openCheckoutFromCart()" class="btn-gold w-full mt-4 py-3 rounded-xl text-sm sm:text-base">
+        متابعة وإتمام الطلب
+      </button>
+    </div>
+  </div>
+
+  <!-- نافذة إتمام الطلب -->
+  <div id="checkoutModal" class="modal-backdrop" onclick="backdropClose(event, 'checkoutModal')">
+    <div class="modal-sheet p-5 sm:p-6">
+      <div class="flex items-center justify-between gap-3 pb-3 border-b border-[#dfb05b]/20">
+        <h2 id="checkoutTitle" class="text-xl font-black text-[#f6da9a] m-0">تأكيد بيانات الطلب</h2>
+        <button type="button" onclick="closeModal('checkoutModal')" class="w-9 h-9 rounded-full border border-[#dfb05b]/30 text-white text-xl flex items-center justify-center">×</button>
+      </div>
+
+      <div id="directOrderSummary" class="hidden mt-3 rounded-xl border border-[#dfb05b]/35 bg-[#1b0307] p-3 text-xs sm:text-sm text-[#f7e7cd]"></div>
+
+      <div class="mt-4 space-y-3">
+        <div>
+          <label class="block text-xs sm:text-sm font-bold text-[#f3deb9] mb-1">الاسم</label>
+          <input id="customerName" type="text" placeholder="اكتب اسمك" class="w-full rounded-xl bg-[#130205] border border-[#dfb05b]/35 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#f6da9a]" />
+        </div>
+
+        <div>
+          <label class="block text-xs sm:text-sm font-bold text-[#f3deb9] mb-1">رقم الموبايل</label>
+          <input id="customerPhone" type="tel" placeholder="01xxxxxxxxx" class="w-full rounded-xl bg-[#130205] border border-[#dfb05b]/35 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#f6da9a]" />
+        </div>
+
+        <div>
+          <label class="block text-xs sm:text-sm font-bold text-[#f3deb9] mb-1.5">طريقة استلام الطلب</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 rounded-xl border border-[#dfb05b]/35 bg-[#150205] p-2.5 text-xs sm:text-sm cursor-pointer">
+              <input type="radio" name="fulfilment" value="توصيل" checked onchange="toggleAddress()" class="accent-[#dfb05b]" />
+              <span>🚚 توصيل للعنوان</span>
+            </label>
+            <label class="flex items-center gap-2 rounded-xl border border-[#dfb05b]/35 bg-[#150205] p-2.5 text-xs sm:text-sm cursor-pointer">
+              <input type="radio" name="fulfilment" value="استلام من الفرع" onchange="toggleAddress()" class="accent-[#dfb05b]" />
+              <span>🏃 استلام من الفرع</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="addressField">
+          <label class="block text-xs sm:text-sm font-bold text-[#f3deb9] mb-1">العنوان بالتفصيل</label>
+          <textarea id="customerAddress" rows="2" placeholder="المنطقة، الشارع، رقم البيت..." class="w-full rounded-xl bg-[#130205] border border-[#dfb05b]/35 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-[#f6da9a]"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs sm:text-sm font-bold text-[#f3deb9] mb-1">ملاحظات إضافية (اختياري)</label>
+          <textarea id="orderNote" rows="2" placeholder="أي تفاصيل تحب تضيفها..." class="w-full rounded-xl bg-[#130205] border border-[#dfb05b]/35 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-[#f6da9a]"></textarea>
+        </div>
+      </div>
+
+      <div id="checkoutAlert" class="hidden rounded-xl bg-[#7a1c28]/50 border border-[#f6a69e]/50 px-3 py-2 text-xs font-bold text-[#ffd2cd] mt-3"></div>
+
+      <div class="mt-4 pt-3 border-t border-[#dfb05b]/25 flex items-center justify-between text-lg font-black text-[#f6da9a]">
+        <span>إجمالي الطلب</span>
+        <span id="checkoutTotal">0 EGP</span>
+      </div>
+
+      <button type="button" onclick="sendOrder()" class="btn-gold w-full mt-4 py-3 rounded-xl text-sm sm:text-base">
+        تأكيد الطلب عبر واتساب
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // رقم الواتساب المستهدف لاستقبال الطلبات
+    const WHATSAPP_NUMBER = "201020544491";
+    const STORAGE_KEY = "ghazal_alsham_cart_v2";
+
+    // الإضافات المتاحة مع أحجامها وأسعارها
+    const extras = [
+      { name: "علبة تومية", prices: [10, 20], labels: ["صغير", "كبير"] },
+      { name: "باكت بطاطس", prices: [15, 25], labels: ["صغير", "كبير"] },
+      { name: "علبة مخلل", prices: [10, 20], labels: ["صغير", "كبير"] },
+      { name: "رز أبيض أو شعيرية", prices: [25, 30], labels: ["صغير", "كبير"] },
+      { name: "رز بسمتي", prices: [30, 40], labels: ["صغير", "كبير"] }
+    ];
+
+    // قائمة السندوتشات
+    const sandwiches = [
+      ["سندوتش فلافل", [25, 30, 35]],
+      ["سندوتش بطاطس سوري", [25, 30, 35]],
+      ["ميكس بطاطس فلافل", [25, 30, 35]],
+      ["سندوتش جبنة رومي", [35, 45, 50]],
+      ["بطاطس موزاريلا", [35, 45, 50]],
+      ["سندوتش بطاطس جبنة رومي", [40, 45, 50]],
+      ["موتزاريلا وجبنة رومي", [45, 55, 60]],
+      ["بطاطس جبنة رومي وموتزاريلا", [45, 55, 60]],
+      ["سندوتش كفتة على الفحم", [50, 60, 70]],
+      ["سندوتش بانيه", [55, 60, 65]],
+      ["سندوتش كفتة رومي", [60, 65, 70]],
+      ["سندوتش شاورما فراخ", [60, 70, 75]],
+      ["كفتة رومي شاورما جريل", [70, 75, 80]],
+      ["بانيه بطاطس رومي", [80, 75, 80]],
+      ["شاورما موزاريلا", [70, 80, 90]],
+      ["بانيه بطاطس موزاريلا رومي", [80, 85, 90]],
+      ["سندوتش ميكس لحوم", 70],
+      ["برجر لحم", 90]
+    ];
+
+    // قائمة الكريبات
+    const crepes = [
+      ["كريب بطاطس", 60],
+      ["كريب رومي", 75],
+      ["كريب ميكس جبن بطاطس", 75],
+      ["كريب استربس", 90],
+      ["كريب بانيه موتزاريلا", 90],
+      ["كريب كرسبي موتزاريلا", 90],
+      ["كريب كفتة موتزاريلا", 90],
+      ["كريب كفتة مع بانيه", 95],
+      ["كريب ميكس فراخ", 95],
+      ["كريب شاورما موتزاريلا", 95],
+      ["كريب ميكس جبن بالبانيه", 95],
+      ["كريب برجر لحمة موتزاريلا", 95],
+      ["كريب استربس مع كفتة", 100],
+      ["كريب سوبر كرانشي", 100],
+      ["كريب ميكس لحوم (كفتة مع برجر وموتزاريلا)", 105],
+      ["كريب غزل الشام", 110]
+    ];
+
+    // قائمة الوجبات
+    const meals = [
+      ["وجبة ربع فرخة ورك", 100],
+      ["وجبة ربع فرخة صدر", 110],
+      ["ورك مع واحد كفتة", 115],
+      ["ورك مع 2 بانيه", 120],
+      ["صدر مع واحد كفتة فحم", 120],
+      ["ورك مع اتنين كفتة", 125],
+      ["صدر مع 2 بانيه", 125],
+      ["صدر مع 2 كفتة", 150],
+      ["وجبة نص فرخة", 190],
+      ["نص فرخة صدر وورك + 2 كفتة + 2 بانيه", 300],
+      ["وجبة فرخة كاملة", 360],
+      ["فرخة كاملة + 4 بانيه", 400],
+      ["فرخة كاملة + 4 كفتة", 420],
+      ["فرخة كاملة + 4 كفتة + 2 بانيه", 440]
+    ];
+
+    // حالة السلة والنافذة المنبثقة
+    let cart = [];
+    let activeItem = null;
+    let modalMode = "cart"; // "cart" أو "direct"
+    let directOrderItem = null;
+    let qty = 1;
+    let selectedSize = 0;
+
+    // تنسيق المبالغ المالية بالجنيه المصري
+    function money(n) {
+      return `${Number(n) || 0} EGP`;
+    }
+
+    // تعقيم النصوص لمنع أي حقن HTML
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // إظهار إشعار منبثق قصير
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        box.classList.add("hidden");
+      }, 2200);
+    }
+
+    // إغلاق شاشة الترحيب بسلاسة
+    function finishWelcome() {
+      const el = document.getElementById("welcomeOverlay");
+      if (!el || el.classList.contains("done")) return;
+      el.classList.add("done");
+      setTimeout(() => {
+        if (el.parentNode) el.remove();
+      }, 700);
+    }
+
+    // تحميل السلة من التخزين المحلي مع معالجة الأخطاء
+    function loadCart() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) cart = parsed;
+        }
+      } catch (_) {
+        cart = [];
+      }
+    }
+
+    // حفظ السلة في التخزين المحلي
+    function saveCart() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+      } catch (_) {}
+    }
+
+    // التحقق من تطابق الصنف مع نص البحث
+    function matchesQuery(text, q) {
+      if (!q) return true;
+      return String(text || "").toLowerCase().includes(q.toLowerCase());
+    }
+
+    // مسح حقل البحث وإعادة عرض الأقسام
+    function clearSearch() {
+      const input = document.getElementById("searchInput");
+      if (input) input.value = "";
+      render();
+    }
+
+    // رسم أقسام المنيو وتحديث عدادات الأصناف
+    function render() {
+      const q = (document.getElementById("searchInput")?.value || "").trim();
+      const clearBtn = document.getElementById("clearSearchBtn");
+      if (clearBtn) clearBtn.classList.toggle("hidden", !q);
+
+      const filteredSandwiches = sandwiches.map((item, idx) => ({ item, idx })).filter(({ item }) => matchesQuery(item[0], q));
+      const filteredCrepes = crepes.map((item, idx) => ({ item, idx })).filter(({ item }) => matchesQuery(item[0], q));
+      const filteredMeals = meals.map((item, idx) => ({ item, idx })).filter(({ item }) => matchesQuery(item[0], q));
+      const filteredExtras = extras.map((item, idx) => ({ item, idx })).filter(({ item }) => matchesQuery(item.name, q));
+
+      setCounts("sandwiches", filteredSandwiches.length);
+      setCounts("crepes", filteredCrepes.length);
+      setCounts("meals", filteredMeals.length);
+      setCounts("extras", filteredExtras.length);
+
+      document.getElementById("sandwichGrid").innerHTML = filteredSandwiches.length
+        ? filteredSandwiches.map(({ item, idx }) => menuCardHtml(item, "سندوتشات", idx)).join("")
+        : emptyHtml("لا توجد سندوتشات مطابقة للبحث.");
+
+      document.getElementById("crepeGrid").innerHTML = filteredCrepes.length
+        ? filteredCrepes.map(({ item, idx }) => menuCardHtml(item, "كريبات", idx)).join("")
+        : emptyHtml("لا توجد كريبات مطابقة للبحث.");
+
+      document.getElementById("mealGrid").innerHTML = filteredMeals.length
+        ? filteredMeals.map(({ item, idx }) => menuCardHtml(item, "وجبات", idx)).join("")
+        : emptyHtml("لا توجد وجبات مطابقة للبحث.");
+
+      document.getElementById("extraGrid").innerHTML = filteredExtras.length
+        ? filteredExtras.map(({ item, idx }) => extraCardHtml(item, idx)).join("")
+        : emptyHtml("لا توجد إضافات مطابقة للبحث.");
+    }
+
+    function setCounts(key, count) {
+      const navEl = document.getElementById(`count-${key}`);
+      const headEl = document.getElementById(`heading-count-${key}`);
+      if (navEl) navEl.textContent = `(${count})`;
+      if (headEl) headEl.textContent = `(${count})`;
+    }
+
+    function emptyHtml(text) {
+      return `<div class="col-span-full rounded-2xl border border-[#dfb05b]/25 bg-[#1b0307] p-6 text-center text-sm text-[#dec3aa]">${escapeHtml(text)}</div>`;
+    }
+
+    // قالب كرت الصنف الرئيسي (سندوتشات، كريبات، وجبات)
+    function menuCardHtml(item, category, index) {
+      const [name, price] = item;
+      const isMulti = Array.isArray(price);
+      const priceLabel = isMulti ? `من ${Math.min(...price)} EGP` : `${price} EGP`;
+      const desc =
+        category === "وجبات"
+          ? "تُقدم مع أرز بسمتي ومخلل وتومية وعيش"
+          : category === "سندوتشات"
+          ? "طعم شامي مميز بمقاسات متعددة"
+          : "كريب سخن محضر طازج";
+
+      const sizesHtml = isMulti
+        ? `<div class="flex flex-wrap gap-1.5 mt-2">
+            ${["S", "M", "L"].map((s, i) => `<span class="text-xs rounded-lg border border-[#dfb05b]/35 bg-[#190307] px-2 py-0.5 text-[#f6da9a]">${s} · ${price[i]} EGP</span>`).join("")}
+           </div>`
+        : "";
+
+      return `
+        <article class="menu-card p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-base sm:text-lg font-extrabold text-[#fff5e4] m-0 leading-snug">${escapeHtml(name)}</h3>
+              <span class="text-sm sm:text-base font-black text-[#f6da9a] whitespace-nowrap">${priceLabel}</span>
+            </div>
+            <p class="text-xs text-[#d6b99f] mt-1 mb-0">${escapeHtml(desc)}</p>
+            ${sizesHtml}
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="openItemModal('${category}', ${index}, 'direct')" class="btn-gold py-2 px-3 rounded-xl text-xs sm:text-sm">
+              طلب
+            </button>
+            <button type="button" onclick="openItemModal('${category}', ${index}, 'cart')" class="btn-cart py-2 px-3 rounded-xl text-xs sm:text-sm">
+              أضف إلى السلة
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    // قالب كرت الإضافات
+    function extraCardHtml(extraItem, index) {
+      return `
+        <article class="menu-card p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-base sm:text-lg font-extrabold text-[#fff5e4] m-0">${escapeHtml(extraItem.name)}</h3>
+              <span class="text-sm sm:text-base font-black text-[#f6da9a] whitespace-nowrap">من ${Math.min(...extraItem.prices)} EGP</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              ${extraItem.labels.map((lbl, i) => `<span class="text-xs rounded-lg border border-[#dfb05b]/35 bg-[#190307] px-2 py-0.5 text-[#f6da9a]">${escapeHtml(lbl)} · ${extraItem.prices[i]} EGP</span>`).join("")}
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="openExtraModal(${index}, 'direct')" class="btn-gold py-2 px-3 rounded-xl text-xs sm:text-sm">
+              طلب
+            </button>
+            <button type="button" onclick="openExtraModal(${index}, 'cart')" class="btn-cart py-2 px-3 rounded-xl text-xs sm:text-sm">
+              أضف إلى السلة
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    // فتح نافذة تخصيص الصنف الرئيسي
+    function openItemModal(category, index, mode) {
+      const source = category === "سندوتشات" ? sandwiches : category === "كريبات" ? crepes : meals;
+      const entry = source[index];
+      if (!entry) return;
+
+      modalMode = mode;
+      qty = 1;
+      selectedSize = 0;
+      activeItem = {
+        name: entry[0],
+        prices: entry[1],
+        category,
+        isExtraItem: false
+      };
+
+      buildProductModalUi();
+    }
+
+    // فتح نافذة تخصيص الإضافة
+    function openExtraModal(index, mode) {
+      const entry = extras[index];
+      if (!entry) return;
+
+      modalMode = mode;
+      qty = 1;
+      selectedSize = 0;
+      activeItem = {
+        name: entry.name,
+        prices: entry.prices,
+        labels: entry.labels,
+        category: "إضافات",
+        isExtraItem: true
+      };
+
+      buildProductModalUi();
+    }
+
+    // بناء خيارات المقاسات والإضافات داخل النافذة المنبثقة
+    function buildProductModalUi() {
+      document.getElementById("productTitle").textContent = activeItem.name;
+      document.getElementById("productNote").value = "";
+      document.getElementById("qtyValue").textContent = qty;
+
+      const sizeArea = document.getElementById("sizeArea");
+      const sizeOptions = document.getElementById("sizeOptions");
+
+      if (activeItem.isExtraItem) {
+        sizeArea.classList.remove("hidden");
+        sizeOptions.innerHTML = activeItem.prices
+          .map(
+            (p, j) => `
+          <label class="flex items-center justify-between gap-2 rounded-xl border border-[#dfb05b]/35 bg-[#150205] p-2.5 text-xs sm:text-sm cursor-pointer">
+            <span>${escapeHtml(activeItem.labels[j])} · ${p} EGP</span>
+            <input type="radio" name="sizeRadio" ${j === 0 ? "checked" : ""} onchange="selectedSize=${j};updateModalPrice()" class="accent-[#dfb05b]" />
+          </label>`
+          )
+          .join("");
+      } else if (Array.isArray(activeItem.prices)) {
+        sizeArea.classList.remove("hidden");
+        const sizeNames = ["صغير (S)", "وسط (M)", "كبير (L)"];
+        sizeOptions.innerHTML = activeItem.prices
+          .map(
+            (p, j) => `
+          <label class="flex items-center justify-between gap-2 rounded-xl border border-[#dfb05b]/35 bg-[#150205] p-2.5 text-xs sm:text-sm cursor-pointer">
+            <span>${sizeNames[j]} · ${p} EGP</span>
+            <input type="radio" name="sizeRadio" ${j === 0 ? "checked" : ""} onchange="selectedSize=${j};updateModalPrice()" class="accent-[#dfb05b]" />
+          </label>`
+          )
+          .join("");
+      } else {
+        sizeArea.classList.add("hidden");
+        sizeOptions.innerHTML = "";
+      }
+
+      const extrasArea = document.getElementById("extrasArea");
+      const extrasContainer = document.getElementById("productExtras");
+      if (activeItem.isExtraItem) {
+        extrasArea.classList.add("hidden");
+        extrasContainer.innerHTML = "";
+      } else {
+        extrasArea.classList.remove("hidden");
+        extrasContainer.innerHTML = extras
+          .map(
+            (ex, j) => `
+          <div class="flex items-center justify-between gap-2 rounded-xl border border-[#dfb05b]/30 bg-[#150205] p-2.5 text-xs sm:text-sm">
+            <span class="truncate">${escapeHtml(ex.name)}</span>
+            <select id="extra-select-${j}" onchange="updateModalPrice()" class="rounded-lg bg-[#24060b] border border-[#dfb05b]/45 text-[#f6da9a] px-2 py-1 text-xs focus:outline-none">
+              <option value="0">بدون</option>
+              ${ex.prices.map((p, k) => `<option value="${p}">${escapeHtml(ex.labels[k])} +${p} EGP</option>`).join("")}
+            </select>
+          </div>`
+          )
+          .join("");
+      }
+
+      document.getElementById("modalActionBtn").textContent = modalMode === "direct" ? "إتمام الطلب الآن" : "أضف إلى السلة";
+      updateModalPrice();
+      openModal("productModal");
+    }
+
+    function getBaseUnitPrice() {
+      if (!activeItem) return 0;
+      return Array.isArray(activeItem.prices) ? activeItem.prices[selectedSize] || 0 : Number(activeItem.prices) || 0;
+    }
+
+    function getSelectedAddOns() {
+      if (!activeItem || activeItem.isExtraItem) return [];
+      const list = [];
+      extras.forEach((ex, idx) => {
+        const sel = document.getElementById(`extra-select-${idx}`);
+        const val = Number(sel ? sel.value : 0);
+        if (val > 0) {
+          const labelIdx = ex.prices.indexOf(val);
+          const lbl = labelIdx >= 0 ? ex.labels[labelIdx] : "";
+          list.push({
+            name: lbl ? `${ex.name} (${lbl})` : ex.name,
+            price: val
+          });
+        }
+      });
+      return list;
+    }
+
+    function getConfiguredItem() {
+      const addOns = getSelectedAddOns();
+      const addOnsSum = addOns.reduce((acc, item) => acc + item.price, 0);
+      const unitPrice = getBaseUnitPrice();
+      const note = (document.getElementById("productNote")?.value || "").trim();
+
+      let sizeLabel = "";
+      if (activeItem.isExtraItem) {
+        sizeLabel = activeItem.labels[selectedSize] || "";
+      } else if (Array.isArray(activeItem.prices)) {
+        sizeLabel = ["صغير", "وسط", "كبير"][selectedSize] || "";
+      }
+
+      return {
+        name: activeItem.name,
+        size: sizeLabel,
+        price: unitPrice,
+        qty,
+        addOns,
+        note,
+        lineTotal: (unitPrice + addOnsSum) * qty
+      };
+    }
+
+    function updateModalPrice() {
+      const addOnsSum = getSelectedAddOns().reduce((acc, item) => acc + item.price, 0);
+      const total = (getBaseUnitPrice() + addOnsSum) * qty;
+      document.getElementById("productPrice").textContent = money(total);
+    }
+
+    function changeQty(delta) {
+      qty = Math.max(1, Math.min(30, qty + delta));
+      document.getElementById("qtyValue").textContent = qty;
+      updateModalPrice();
+    }
+
+    // تأكيد الصنف سواء للطلب المباشر أو الإضافة للسلة
+    function confirmProductModal() {
+      if (!activeItem) return;
+      const item = getConfiguredItem();
+
+      if (modalMode === "direct") {
+        directOrderItem = item;
+        closeModal("productModal");
+        openCheckoutDirect(item);
+      } else {
+        cart.push(item);
+        saveCart();
+        updateCartBadge();
+        closeModal("productModal");
+        showToast(`تمت إضافة "${item.name}" إلى السلة`);
+      }
+    }
+
+    function calcCartTotal() {
+      return cart.reduce((sum, item) => {
+        const addSum = (item.addOns || []).reduce((a, b) => a + Number(b.price || 0), 0);
+        return sum + (Number(item.price || 0) + addSum) * Number(item.qty || 1);
+      }, 0);
+    }
+
+    function updateCartBadge() {
+      const count = cart.reduce((sum, item) => sum + Number(item.qty || 1), 0);
+      document.getElementById("cartCount").textContent = count;
+      document.getElementById("cartTotal").textContent = money(calcCartTotal());
+    }
+
+    function openCart() {
+      document.getElementById("cartAlert").classList.add("hidden");
+      drawCartItems();
+      updateCartBadge();
+      openModal("cartModal");
+    }
+
+    function drawCartItems() {
+      const container = document.getElementById("cartItems");
+      if (!cart.length) {
+        container.innerHTML = `<p class="text-sm text-[#dec3aa] py-6 text-center m-0">السلة فارغة حالياً. اختار أكلة من المنيو 🍽️</p>`;
+        return;
+      }
+
+      container.innerHTML = cart
+        .map((item, idx) => {
+          const addSum = (item.addOns || []).reduce((a, b) => a + Number(b.price || 0), 0);
+          const lineTotal = (Number(item.price || 0) + addSum) * Number(item.qty || 1);
+          const addText = item.addOns && item.addOns.length ? `<br>إضافات: ${escapeHtml(item.addOns.map((a) => `${a.name} +${a.price} EGP`).join("، "))}` : "";
+          const noteText = item.note ? `<br>ملاحظة: ${escapeHtml(item.note)}` : "";
+
+          return `
+            <div class="py-3 flex items-start justify-between gap-3">
+              <div>
+                <div class="font-extrabold text-sm sm:text-base text-[#fff5e4]">${escapeHtml(item.name)}</div>
+                <div class="text-xs text-[#d6b99f] mt-0.5 leading-relaxed">
+                  ${item.size ? `${escapeHtml(item.size)} · ` : ""}الكمية: ${item.qty}
+                  ${addText}
+                  ${noteText}
+                </div>
+              </div>
+              <div class="text-left whitespace-nowrap">
+                <div class="font-black text-sm text-[#f6da9a]">${money(lineTotal)}</div>
+                <button type="button" onclick="removeCartItem(${idx})" class="text-xs text-[#f6a69e] mt-1 hover:underline">حذف</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function removeCartItem(index) {
+      cart.splice(index, 1);
+      saveCart();
+      drawCartItems();
+      updateCartBadge();
+    }
+
+    function clearCart() {
+      cart = [];
+      saveCart();
+      drawCartItems();
+      updateCartBadge();
+    }
+
+    function openCheckoutFromCart() {
+      if (!cart.length) {
+        const alertBox = document.getElementById("cartAlert");
+        alertBox.textContent = "السلة فارغة، أضف صنفاً أولاً أو اضغط على زر طلب لأي صنف.";
+        alertBox.classList.remove("hidden");
+        return;
+      }
+      directOrderItem = null;
+      document.getElementById("checkoutTitle").textContent = "تأكيد طلب السلة";
+      document.getElementById("directOrderSummary").classList.add("hidden");
+      document.getElementById("checkoutAlert").classList.add("hidden");
+      document.getElementById("checkoutTotal").textContent = money(calcCartTotal());
+      closeModal("cartModal");
+      openModal("checkoutModal");
+    }
+
+    function openCheckoutDirect(item) {
+      const summary = document.getElementById("directOrderSummary");
+      const addText = item.addOns && item.addOns.length ? `<br>إضافات: ${escapeHtml(item.addOns.map((a) => `${a.name} +${a.price} EGP`).join("، "))}` : "";
+      const noteText = item.note ? `<br>ملاحظة: ${escapeHtml(item.note)}` : "";
+
+      summary.innerHTML = `
+        <div class="font-black text-[#f6da9a] text-sm">طلب مباشر: ${escapeHtml(item.name)}</div>
+        <div class="mt-1 leading-relaxed">
+          ${item.size ? `${escapeHtml(item.size)} · ` : ""}الكمية: ${item.qty} · سعر الوحدة: ${money(item.price)}
+          ${addText}
+          ${noteText}
+        </div>
+      `;
+      summary.classList.remove("hidden");
+      document.getElementById("checkoutTitle").textContent = "تأكيد الطلب المباشر";
+      document.getElementById("checkoutAlert").classList.add("hidden");
+      document.getElementById("checkoutTotal").textContent = money(item.lineTotal);
+      openModal("checkoutModal");
+    }
+
+    function toggleAddress() {
+      const chosen = document.querySelector('input[name="fulfilment"]:checked')?.value || "توصيل";
+      document.getElementById("addressField").classList.toggle("hidden", chosen !== "توصيل");
+    }
+
+    function formatItemLine(item, idx) {
+      const addSum = (item.addOns || []).reduce((a, b) => a + Number(b.price || 0), 0);
+      const lineTotal = (Number(item.price || 0) + addSum) * Number(item.qty || 1);
+      const parts = [
+        `${idx + 1}) ${item.name}${item.size ? ` (${item.size})` : ""}`,
+        `   الكمية: ${item.qty} | السعر: ${item.price} EGP`
+      ];
+      if (item.addOns && item.addOns.length) {
+        parts.push(`   إضافات: ${item.addOns.map((a) => `${a.name} +${a.price} EGP`).join("، ")}`);
+      }
+      if (item.note) {
+        parts.push(`   ملاحظة: ${item.note}`);
+      }
+      parts.push(`   الإجمالي: ${lineTotal} EGP`);
+      return parts.join("\n");
+    }
+
+    // التحقق من البيانات وإرسال الطلب عبر واتساب إلى الرقم المحدد
+    function sendOrder() {
+      const alertBox = document.getElementById("checkoutAlert");
+      alertBox.classList.add("hidden");
+
+      const itemsToSend = directOrderItem ? [directOrderItem] : cart;
+      if (!itemsToSend.length) {
+        alertBox.textContent = "لا توجد أصناف لإرسال الطلب.";
+        alertBox.classList.remove("hidden");
+        return;
+      }
+
+      const name = (document.getElementById("customerName")?.value || "").trim();
+      const phone = (document.getElementById("customerPhone")?.value || "").trim();
+      const fulfilment = document.querySelector('input[name="fulfilment"]:checked')?.value || "توصيل";
+      const address = (document.getElementById("customerAddress")?.value || "").trim();
+      const orderNote = (document.getElementById("orderNote")?.value || "").trim();
+
+      if (!name || !phone) {
+        alertBox.textContent = "من فضلك اكتب الاسم ورقم الموبايل.";
+        alertBox.classList.remove("hidden");
+        return;
+      }
+
+      if (fulfilment === "توصيل" && !address) {
+        alertBox.textContent = "من فضلك اكتب عنوان التوصيل بالتفصيل.";
+        alertBox.classList.remove("hidden");
+        return;
+      }
+
+      const grandTotal = itemsToSend.reduce((sum, item) => {
+        const addSum = (item.addOns || []).reduce((a, b) => a + Number(b.price || 0), 0);
+        return sum + (Number(item.price || 0) + addSum) * Number(item.qty || 1);
+      }, 0);
+
+      const lines = itemsToSend.map((item, idx) => formatItemLine(item, idx)).join("\n\n");
+      const message = [
+        "طلب جديد – غزل الشام 🌙",
+        "━━━━━━━━━━━━━━",
+        `الاسم: ${name}`,
+        `رقم الموبايل: ${phone}`,
+        `طريقة الاستلام: ${fulfilment}`,
+        fulfilment === "توصيل" ? `العنوان: ${address}` : "",
+        "",
+        "تفاصيل الطلب:",
+        lines,
+        "",
+        `إجمالي الطلب: ${grandTotal} EGP`,
+        orderNote ? `ملاحظات إضافية: ${orderNote}` : "",
+        "━━━━━━━━━━━━━━",
+        "برجاء تأكيد الطلب."
+      ]
+        .filter((line) => line !== "")
+        .join("\n");
+
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      window.open(url, "_blank", "noopener");
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("open");
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("open");
+    }
+
+    function backdropClose(event, id) {
+      if (event.target && event.target.id === id) {
+        closeModal(id);
+      }
+    }
+
+    // تظليل القسم النشط في شريط التنقل أثناء التمرير
+    function initNavHighlight() {
+      const sections = document.querySelectorAll("section[id]");
+      const links = document.querySelectorAll(".nav-link[data-nav]");
+      if (!sections.length || !links.length) return;
+
+      window.addEventListener(
+        "scroll",
+        () => {
+          let currentId = "sandwiches";
+          sections.forEach((sec) => {
+            const top = sec.getBoundingClientRect().top;
+            if (top <= 160) currentId = sec.id;
+          });
+          links.forEach((lnk) => {
+            lnk.classList.toggle("active", lnk.dataset.nav === currentId);
+            lnk.classList.toggle("text-[#f6da9a]", lnk.dataset.nav !== currentId);
+          });
+        },
+        { passive: true }
+      );
+    }
+
+    // تشغيل الموقع وإغلاق شاشة الترحيب تلقائياً
+    setTimeout(finishWelcome, 1950);
+    loadCart();
+    render();
+    updateCartBadge();
+    initNavHighlight();
+  </script>
+</body>
+</html>
